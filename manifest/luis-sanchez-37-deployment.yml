@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
       - name: luis-sanchez-37-container
-        image: juan321/age-detector-be:1.0   # Reemplaza con tu imagen Docker Hub
-        imagePullPolicy: IfNotPresent        # Evitar traer siempre la última versión si hay una actual
+        image: 50luisangelsanchezromero/ms-spring-webflux-r2dbc-sql:1.0   # Tu imagen Docker Hub
+        imagePullPolicy: Always        # Siempre descargar la última versión
         envFrom:
         - secretRef:
             name: luis-sanchez-37-secret  # Esto cargará todos los valores como variables de entorno

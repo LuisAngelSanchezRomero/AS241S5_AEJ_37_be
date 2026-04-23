@@ -26,16 +26,18 @@
 
 ---
 
-## 2. Herramientas y versiones
+## 4. Herramientas y versiones
 
 <img src="https://miro.medium.com/v2/resize:fit:716/1*98O4Gb5HLSlmdUkKg1DP1Q.png" align="right" style="height:60px; width: 200px"/>
 
 - Java: JDK 17
-- IDE: IntelliJ IDEA | Visual Studio Code | Codespace
+- IDE: IntelliJ IDEA | Visual Studio Code | **GitHub Codespace**
 - Maven: Apache Maven 3.x
 - Framework: Spring Boot 3.3.3
 - Base de datos cloud: Neon (PostgreSQL)
 - Swagger: SpringDoc OpenAPI 2.6.0
+- **Kubernetes**: Minikube (para desarrollo local y Codespace)
+- **Contenedores**: Docker
 
 ---
 
@@ -92,7 +94,7 @@ Spring WebFlux | Data R2DBC | Project Reactor | R2DBC PostgreSQL
 
 ---
 
-## 4. Endpoints disponibles
+## 8. Endpoints disponibles
 
 ### Imagga — API IA 1
 | Método | Ruta | Descripción |
@@ -105,6 +107,58 @@ Spring WebFlux | Data R2DBC | Project Reactor | R2DBC PostgreSQL
 |---|---|---|
 | POST | `/v1/api/glm/chat` | Enviar prompt al modelo y guardar respuesta |
 | GET | `/v1/api/glm/history` | Ver historial de consultas guardadas |
+
+### Ejemplos de uso
+
+#### Analizar imagen con Imagga
+```bash
+curl -X POST http://localhost:8082/v1/api/pictocaption/describe \
+  -H "Content-Type: application/json" \
+  -d '{"imageUrl": "https://example.com/image.jpg"}'
+```
+
+#### Chat con GLM
+```bash
+---
+
+## 9. Archivos de Kubernetes
+
+### Estructura de manifiestos
+```
+manifest/
+├── luis-sanchez-37-namespace.yml    # Namespace aislado
+├── luis-sanchez-37-secret.yml       # Credenciales seguras
+├── luis-sanchez-37-deployment.yml   # Despliegue de la app (3 réplicas)
+├── luis-sanchez-37-service.yml      # Exposición de la app
+└── kubernetes.yml                   # Comandos de referencia
+```
+
+### ¿Qué hace cada archivo?
+
+- **namespace.yml**: Crea un espacio aislado `luis-sanchez-37-namespace`
+- **secret.yml**: Almacena credenciales de BD y APIs de forma segura (Base64)
+- **deployment.yml**: Define cómo ejecutar la app (3 réplicas, imagen Docker)
+- **service.yml**: Expone la app en el puerto 30001 (NodePort)
+- **kubernetes.yml**: Documentación con todos los comandos útiles
+
+### Recursos creados
+- **Namespace**: `luis-sanchez-37-namespace`
+- **Secret**: `luis-sanchez-37-secret`
+- **Deployment**: `luis-sanchez-37-deployment` (3 pods)
+- **Service**: `luis-sanchez-37-service` (puerto 30001)
+- **Container**: `luis-sanchez-37-container`
+
+### Verificación del despliegue
+```bash
+# Ver estado de todos los recursos
+kubectl get all,secrets -n luis-sanchez-37-namespace
+
+# Ver logs de la aplicación
+kubectl logs -f deployment/luis-sanchez-37-deployment -n luis-sanchez-37-namespace
+
+# Describir un pod específico
+kubectl describe pod <pod-name> -n luis-sanchez-37-namespace
+```
 
 ---
 
@@ -126,6 +180,73 @@ ai:
 
 ---
 
-## 6. Swagger UI
+## 6. Despliegue en Kubernetes (GitHub Codespace)
 
-Disponible en: `http://localhost:8082/swagger-ui.html`
+### Preparación del entorno
+```bash
+# Verificar versión de minikube
+minikube version
+
+# Verificar estado de minikube
+minikube status
+
+# Iniciar clúster kubernetes (esto toma unos minutos)
+minikube start
+
+# Navegar a la carpeta manifest
+cd manifest
+```
+
+### Crear y configurar el namespace
+```bash
+# Crear namespace luis-sanchez-37-namespace
+kubectl apply -f luis-sanchez-37-namespace.yml
+
+# Cambiar el contexto al nuevo namespace
+kubectl config set-context --current --namespace=luis-sanchez-37-namespace
+```
+
+### Desplegar los recursos en orden
+```bash
+# Crear secrets (credenciales de BD y APIs)
+kubectl apply -f luis-sanchez-37-secret.yml
+
+# Crear deployment (3 réplicas de tu app)
+kubectl apply -f luis-sanchez-37-deployment.yml
+
+# Crear service (exponer la app)
+kubectl apply -f luis-sanchez-37-service.yml
+```
+
+### Verificar el despliegue
+```bash
+# Ver todos los recursos creados
+kubectl get all,secrets -n luis-sanchez-37-namespace
+
+# Ver solo los pods
+kubectl get pods -n luis-sanchez-37-namespace
+
+# Ver logs en tiempo real
+kubectl logs -f deployment/luis-sanchez-37-deployment -n luis-sanchez-37-namespace
+```
+
+### Acceder a la aplicación
+```bash
+# Opción 1: Usar minikube service (recomendado)
+minikube service luis-sanchez-37-service -n luis-sanchez-37-namespace
+
+# Opción 2: Port forwarding manual
+kubectl port-forward service/luis-sanchez-37-service 8082:30001 -n luis-sanchez-37-namespace
+```
+
+---
+
+## 7. URLs de Acceso
+
+### Desarrollo Local
+- **Swagger UI**: `http://localhost:8082/swagger-ui.html`
+- **API Docs**: `http://localhost:8082/api-docs`
+
+### Kubernetes (Codespace)
+- **Swagger UI**: `http://localhost:8082/swagger-ui.html` (después del port-forward)
+- **API Docs**: `http://localhost:8082/api-docs`
